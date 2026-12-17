@@ -1,117 +1,81 @@
-# 🔮 Predictive Modelling Project — Regression & Classification
+# Linear Regression, Logistic Regression and LDA in Python: gem price prediction and holiday package classification
 
-This project contains two end-to-end machine learning case studies:
-1. **Price prediction of cubic zirconia using Linear Regression**
-2. **Holiday Package opt-in prediction using Logistic Regression and LDA**
-
-Both problems include full EDA, preprocessing, model building, evaluation, and business recommendations.
+**Two predictive modelling case studies. Part 1 predicts the price of 26,967 cubic zirconia stones with linear regression (test R² 0.91) and finds what drives price. Part 2 predicts which of 872 employees will buy a holiday package with logistic regression and Linear Discriminant Analysis (LDA), including choosing a better probability cut-off.**
 
 ---
 
-# 📌 Problem 1 — Cubic Zirconia Price Prediction (Linear Regression)
+## What this project does
 
-Gem Stones Co. provided a dataset of **26,967 cubic zirconia stones** with 11 attributes including carat, cut, color, clarity, depth, table, and dimensions.  
-Goal: **Predict stone price** and identify the **top 5 most important attributes** influencing pricing.
+| Part | Data | Goal | Method |
+|---|---|---|---|
+| 1 | `cubic_zirconia.csv`: 26,967 stones × 10 (carat, cut, colour, clarity, depth, table, x, y, z, price) | Predict price and rank the top 5 drivers | Missing-value imputation, fix zero dimensions, ordinal encoding, VIF, OLS linear regression (statsmodels and scikit-learn) |
+| 2 | `Holiday_Package.csv`: 872 employees × 7 (salary, age, education, young and older children, foreigner) | Predict `Holliday_Package` (yes/no) | Encoding, Logistic Regression (with GridSearchCV), LDA, ROC/AUC, cut-off tuning |
 
----
+## Workflow
 
-## 🔍 Steps & Methodology
+```mermaid
+flowchart LR
+    subgraph P1["Part 1 · Regression"]
+        Z[cubic_zirconia.csv] --> C1["Impute depth · fix x,y,z = 0<br/>encode cut / colour / clarity"] --> V[VIF] --> OLS["Linear regression<br/>R² · RMSE · coefficients"]
+    end
+    subgraph P2["Part 2 · Classification"]
+        H[Holiday_Package.csv] --> C2["Encode · 70/30 split"] --> LR["Logistic Regression<br/>+ GridSearchCV"] & LDA
+        LR & LDA --> CO["ROC/AUC<br/>cut-off 0.4"]
+    end
+```
 
-### **1. Exploratory Data Analysis**
-- Inspected data types, missing values, duplicates
-- Univariate & bivariate analysis  
-- Outlier visualization  
-- Distribution skewness  
-- Correlation matrix & pairplots
+## Prerequisites
 
-### **2. Data Preparation**
-- Imputed missing values (median for depth)
-- Fixed invalid zero values in x, y, z
-- Ordinal encoding for cut, color, clarity  
-- Dropped irrelevant column `Unnamed: 0`
-- Checked multicollinearity using **VIF**
+- Python 3.9+ and Jupyter
+- `pandas`, `numpy`, `scipy`, `statsmodels`, `scikit-learn`, `matplotlib`, `seaborn`
 
-### **3. Model Building**
-- Train–test split (70:30)  
-- Linear Regression using OLS  
-- Coefficient interpretation & significance (p-values)
+## Setup and run
 
-### **4. Results**
-- **Train R²:** 90.75%  
-- **Test R²:** 91.03%  
-- **RMSE (Test):** ~1207  
+```bash
+git clone https://github.com/deept-agl/predictive-modelling-linear-logistic-lda-project.git
+cd predictive-modelling-linear-logistic-lda-project
+pip install pandas numpy scipy statsmodels scikit-learn matplotlib seaborn jupyter
+jupyter notebook Deepti_Agrawal_Predictive_Modelling_Project.ipynb
+```
 
-### **5. Insights**
-- **Carat** is the strongest predictor  
-- Clarity, Color, and Cut also significantly impact price  
-- High multicollinearity exists among carat, x, y, z  
-- Price varies unexpectedly with color J despite it being the "worst" quality grade
+Both CSVs are in the repo. The written report is `PM_ProjectReport_DeeptiAgrawal.docx`.
 
-### **6. Recommendations**
-- Manufacture stones with better clarity & ideal/premium cuts  
-- Investigate surprising pricing trend for color J  
-- Consider introducing flawless clarity stones  
-- Use findings for pricing strategy & profitability planning
+## Results
 
----
+**Part 1: cubic zirconia price**
+- Train R² 0.9075, test R² 0.9103, test RMSE about 1,207.
+- Carat is by far the strongest driver, then clarity, colour and cut. Carat, x, y and z are highly collinear.
+- Recommendation: favour better clarity and Ideal or Premium cuts. Colour J prices behave oddly and are worth a closer look.
 
-# 📌 Problem 2 — Holiday Package Purchase Prediction  
-Predict whether an employee will opt for a holiday package based on demographic and family attributes.
-
-Dataset: **872 employees** with 7 attributes.
-
----
-
-## 🔍 Steps & Methodology
-
-### **1. EDA**
-- No missing or duplicate records  
-- Salary highly skewed; most employees not foreigners  
-- Very low correlation between variables  
-- Balanced target classes (Yes/No)
-
-### **2. Preprocessing**
-- Converted object columns to categorical integers  
-- Dropped `Unnamed: 0`  
-- Verified no multicollinearity (VIF < 5)
-
-### **3. Models Built**
-- Logistic Regression  
-- Logistic Regression (with GridSearchCV tuning)  
-- Linear Discriminant Analysis (LDA)
-
-### **4. Performance Summary**
+**Part 2: holiday package**
 
 | Metric | Logistic Regression | LDA |
-|-------|---------------------|-----|
-| **Train Accuracy** | 67% | 66% |
-| **Test Accuracy** | 65% | 64% |
-| **AUC (Test)** | 73.5% | 71.4% |
-| **Best Cutoff** | 0.4 | 0.4 |
+|---|---|---|
+| Train accuracy | 67% | 66% |
+| Test accuracy | 65% | 64% |
+| Test AUC | 0.735 | 0.714 |
+| Best cut-off | 0.4 | 0.4 |
 
-**Final Model Selected → Logistic Regression**
+Logistic regression is the final model. Employees earning over 150k rarely buy, and the 30 to 40 age group buys most. With only 7 attributes, recall on buyers stays limited.
 
-### **5. Insights**
-- Employees with salary >150k rarely opt for packages  
-- Age 30–40 group opts the most  
-- Education is not a strong predictor  
-- Models predict "No purchase" better than "Yes purchase"  
-- Recall for positive class is low due to limited attributes
+## Troubleshooting
 
-### **6. Recommendations**
-- Offer spiritual/pilgrimage packages for employees above 45  
-- Design premium packages for high-salary employees  
-- Capture more relevant features (destination preference, duration, prior vacations)  
-- Create family-focused offers for employees with older children  
+| Problem | Fix |
+|---|---|
+| Different R² or accuracy | Make sure `random_state` is set in the split. Small changes in encoding also shift results slightly. |
+| statsmodels singular-matrix error | Drop one of the collinear dimension columns (x, y, z) or use the VIF-reduced feature set. |
 
----
+## What you'll learn
 
-## 🛠️ Tech Stack
-- Python  
-- Pandas, NumPy  
-- Scikit-Learn  
-- Statsmodels  
-- Matplotlib, Seaborn  
+- Cleaning and encoding for linear regression, and reading coefficients and p-values
+- Multicollinearity with VIF
+- Logistic regression vs LDA, and tuning the classification cut-off with ROC curves
+## More from DeeptiBuilds
 
+I build real Snowflake, data engineering and Gen AI projects every week and share the code here.
 
-⭐ *If you found this project helpful, please star the repository!*
+[![YouTube](https://img.shields.io/badge/YouTube-@DeeptiBuilds-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@DeeptiBuilds)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Deepti%20Agrawal-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/deeptiagrawal29)
+[![Medium](https://img.shields.io/badge/Medium-Articles-000000?style=for-the-badge&logo=medium&logoColor=white)](https://medium.com/@deepti.agl2912)
+
+If this helped, a ⭐ on the repo helps other people find it.
